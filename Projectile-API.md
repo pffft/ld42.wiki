@@ -46,6 +46,15 @@ Below is a list of the variables you can set.
 ### OnDestroyOutOfBounds
 ### OnDestroyCollision
 
+## Builtin Projectile Types
+
+### Projectile
+### ProjectileHoming
+### ProjectileCurving
+### ProjectileLightning
+### ProjectileReverse
+### ProjectileDeathHex
+
 ## Subclassing Projectile
 
 Essentially all the fields are virtual to provide the ability to customize the set/get values. CustomUpdate, CustomMaterial, CustomCreate are methods you can override to implement custom behavior.
