@@ -112,6 +112,9 @@ When a `Projectile` dies due to being active for longer than `MaxTime` seconds, 
 By default, `MaxTime = 10`.
 
 ### Damage
+
+The amount of damage this `Projectile` inflicts to the Player on contact. By default, this is determined by the `Size` parameter. If `INDEX` is the index of the `Size` in the enum, then the damage done is `(INDEX + 0.5) * 2`.
+
 ### Velocity
 
 The `Velocity` value will be set to (roughly):
@@ -124,19 +127,147 @@ You shouldn't really touch this value in the constructor or object initializer, 
 
 ## Customizeable Events
 
+These events are callbacks that trigger upon certain events occurring. By default, they all do nothing, but can be used to do things like spawn additional `Projectile`s or `AOE`s upon the death of this `Projectile`.
+
+They all are methods of the form `ProjectileComponent => AISequence`, where a `ProjectileComponent` is an object that gives you access to a few additional read-only variables. The convention is to label the `ProjectileComponent` object as `self` within the method, because it is a reference back to the parent `Projectile` data object. However, you can use any name that you'd like. Some of the more useful variables you can access in `ProjectileComponent` are listed below:
+
+* `data`: A reference back to the original `Projectile` you created. You can access the original customizeable variables here, which is useful if you want to share similar values with the parent.
+* `transform`: A Transform object of the actual spawned `Projectile`. You can access the death position of the `Projectile` using `transform.position`.
+* `Start`: The "baked" start position of the `Projectile`. This is an actual static `Vector3` that was set on creation of this `Projectile` object, and locked any live variables such as Player position. Thus, if you want to query the start position when the `Projectile` was fired, you can access it here. If you want the "live" start position, access it via `data.Start` instead.
+* `Target`: The "baked" target position. Like above, but with `Target` instead of `Start`.
+
+The method you can assign to the callback is restricted to a lambda expression, rather than a full arbitrary method. Here's a bit of example code to demonstrate the notation:
+
+```C#
+new Shoot1
+(
+  new Projectile 
+  {
+    MaxTime = 2f,
+    OnDeathTimeout = self => new Shoot1(new Projectile { Start = self.transform.position })
+  }
+);
+```
+
+This will fire a single default `Projectile` with a `MaxTime` of 2 seconds. If it doesn't hit the Player, it will time out, which calls the `OnDeathTimeout` event. In this case, the event we set will shoot a new `Projectile`, with its starting location set to be the death point of the first `Projectile`. 
+
+Note that because you're limited to a lambda expression, you CANNOT do the following:
+
+```C#
+new Shoot1
+(
+  new Projectile 
+  {
+    MaxTime = 2f,
+    OnDeathTimeout = self => {
+      Debug.Log("Hello world!");
+      float delay = 5f;
+      return new Pause(delay);
+    }
+  }
+);
+```
+
+You should be able to use the `AISequence` builder API to accomplish your goals; if you need more flexibility, you can create custom `Projectile`s with their own custom death behavior. See [subclassing `Projectile`s](#Subclassing-Projectile) for more information.
+
+Note that there is one more gotcha to be aware of when using callback events: any methods with optional parameters have to be explicitly specified. The API is designed to avoid using optional parameters wherever possible to minimize the impact this has, but you should be aware of this limitation if you make custom constructors for `Projectile`s or `Move`s.
+
 ### OnDestroyTimeout
+
+Called when the `Projectile` has had `MaxTime` seconds elapse since it has spawned. 
+
 ### OnDestroyOutOfBounds
+
+Called when the `Projectile` gets too far away from the arena's boundaries. By default, this is set to be a radius of 75 units away from the center of the arena. In other words, 25 units beyond the edge of the full arena size.
+
 ### OnDestroyCollision
+
+Called when the `Projectile` collides with the Player, their shield, or any obstacles in the arena. 
 
 ## Builtin Projectile Types
 
 ### Projectile
+
+This is the default `Projectile` type. Moves straight from `Start` to `Target` at a speed of `Speed`, has a color and damage determined by its `Size`, and does nothing special upon collision.
+
 ### ProjectileHoming
+
+A `Projectile` that homes in on the Player's position. Has a color of purple.
+
 ### ProjectileCurving
+
+A `Projectile` with a fixed curving speed. Its constructor has two parameters: `curveAmount` and `leavesTrail`. `curveAmount` expresses how many (clockwise) degrees per second this `Projectile` should curve by, and `leavesTrail`, if true, will make this `Projectile` leave a trail behind wherever it goes.
+
+Has a color of green.
+
 ### ProjectileLightning
+
+A `Projectile` that rapidly splits into multiple other versions of itself, and leaves a trail behind wherever it goes. The lightning trail will never hit the Player if they don't move.
+
 ### ProjectileReverse
+
+A `Projectile` that starts by reversing its direction, and then accelerating to 1.5x its normal maximum speed towards `Target`. 
+
 ### ProjectileDeathHex
+
+A `Projectile` that explodes into six `ProjectileCurving`s on death.
 
 ## Subclassing Projectile
 
-Essentially all the fields are virtual to provide the ability to customize the set/get values. CustomUpdate, CustomMaterial, CustomCreate are methods you can override to implement custom behavior.
+If you aren't able to accomplish what you want to do with the available `Projectile` customization defined above, then it's probably time to create your own custom `Projectile` subclass! 
+
+### Custom constructor
+
+You can include any required parameters into the constructor for your subclass. For example, `ProjectileCurving` wouldn't make sense if it had a default curving amount, and so it forces you to define that value to create a new instance. 
+
+### Custom properties
+
+Additional customization parameters can be created using C# properties. As an example, suppose you want to have a custom `Color` property. You can define it within your subclass like so:
+
+```C#
+public class MyProjectile : Projectile 
+{
+  public Color Color { get; set; } = Color.green;
+
+  public MyProjectile() {
+    // Custom logic for making MyProjectile a different color here
+  }
+}
+```
+
+Now, if you wanted to create a red `MyProjectile`, you can customize it like any other `Projectile`:
+
+```C#
+new Shoot1(new MyProjectile { Color = Color.red });
+```
+
+Essentially all the fields are virtual to provide the ability to customize the actual behavior for getting and setting values. For example, if you wanted to customize the color of your `Projectile` based on how fast it was going, you could write some code like this:
+
+```C#
+public class MyProjectile : Projectile 
+{
+  public Color Color { get; set; } = Color.green;
+
+  public override Speed Speed {
+    get { return base.Speed; }
+    set { 
+      // Real fast! Make it red so it looks fast, too
+      if ((float)value > 30) 
+      {
+        Color = Color.red;
+      }
+      base.Speed = value;
+    }
+  }
+}
+```
+
+Be sure to call the base property methods if possible, because some of them (like `Size`) have additional behavior that you might lose out on (like setting up the `Damage` value properly, in this case).
+
+### Custom Methods
+
+There are three methods you can use to further specify the behavior of your `Projectile` subclass. Specifically, you have:
+
+* `CustomUpdate`: called once every game frame. You can do custom updating logic like changing `Velocity` to home onto the Player, spawning sub-`Projectile`s, or die early here.
+* `CustomMaterial`: sets the material for this `Projectile`. You can specifically force a color or material using this method.
+* `CustomCreate`: called once a new `ProjectileComponent` is created. This method is passed a reference to the new `ProjectileComponent`. This is your opportunity to get information about the "live" variables, such as actual spawn location (via `component.transform.position`).
