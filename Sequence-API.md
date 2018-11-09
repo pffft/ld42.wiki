@@ -1,4 +1,24 @@
 # Move API
+
+## Contents
+
+1. [Basics](#Basics)
+2. [Sequence API](#Sequence-API)
+   1. [Builtin AISequences](#Builtin-AISequences)
+      1. AISequences that fire Projectiles
+      2. AISequences that fire AOEs
+      3. Other useful sequences
+   2. Constructor
+   3. Builder methods
+      1. Wait/Pause
+      2. Then
+      3. Times
+      4. For/ForConcurrent
+      5. If
+      6. Either
+      7. Merge
+
+
 ## Basics
 
 Make a new file in the directory of choice. Use the namespace "Moves.User". Create a new class (any name works), and extend "Move".
@@ -28,7 +48,7 @@ This is where the fun stuff happens. The definition for "Sequence" can be a simp
 
 However, there are many ways to chain and build up `AISequence`s. Below is a summary of the key ones, and the best practice for using them.
 
-### Basic `AISequence`s
+### Builtin `AISequence`s
 
 There are many simple `AISequence`s defined in the `Moves.Basic` namespace. These are used so commonly that the template includes this namespace for you, so that you don't have to explicitly call them every time.
 
