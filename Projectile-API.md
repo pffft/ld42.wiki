@@ -2,7 +2,7 @@
 
 ## Overview
 
-`Projectile`s are most commonly created to be fired in any of the [`Shoot`](../Sequence-API#aisequences-that-fire-projectiles) [`AISequence`](Sequence-API)s. To see a list of all the built-in `Shoot` methods, check [here](https://github.com/pffft/ld42/wiki/Sequence-API#aisequences-that-fire-projectiles).
+`Projectile`s are most commonly created to be fired in any of the [`Shoot`](../Sequence-API#aisequences-that-fire-projectiles) [[`AISequence`|Sequence-API]]s. To see a list of all the built-in `Shoot` methods, check [here](https://github.com/pffft/ld42/wiki/Sequence-API#aisequences-that-fire-projectiles).
 
 The general way of defining a new `Projectile` is in-line, in the following way:
 
