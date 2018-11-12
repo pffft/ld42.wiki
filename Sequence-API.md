@@ -44,7 +44,9 @@ You can optionally define the "Name" property, but usually the default value is 
 
 This is where the fun stuff happens. The definition for "Sequence" can be a simple, predefined sequence, such as:
 
-`Sequence = new Shoot1();`
+```C#
+Sequence = new Shoot1();
+```
 
 However, there are many ways to chain and build up `AISequence`s. Below is a summary of the key ones, and the best practice for using them.
 
@@ -87,11 +89,13 @@ The default `AOE` *has no regions on*. You have to set them using the `On` and `
 
 The most common way of chaining multiple `AISequence`s together is by using the `AISequence` constructor, which takes a variable amount of other `AISequence`s. Here's a basic example that teleports, waits for half a second, and then shoots a single large projectile:
 
-`Sequence = new AISequence(
+```C#
+Sequence = new AISequence(
   new Teleport(),
   new Pause(0.5f),
   new Shoot1(new Projectile { Size = Size.LARGE })
-);`
+);
+```
 
 This syntax is designed to express a flow of actions from top to bottom, with method names that (hopefully) describe the action without requiring looking up the function.
 
