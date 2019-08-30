@@ -245,5 +245,63 @@ will result in a wave of 60 `Projectile`s fired at once in an unbroken arc.
 Note: You'll notice that, even if you remove the `Wait(0.1f)` call in the original `For`, you'll still get a "sweeping" effect, rather than a single arc. That's because the way `AISequence`s are executed puts a small delay between adjacent events, even if there isn't a delay scheduled! `ForConcurrent` explicitly states "execute all of these events at the same time", which fixes this problem.
 
 #### If
+
+Unimplemented. 
+
 #### Either
+
+When you want to randomly choose between two or more `AISequence`s, you can use `Either`. For example, in order to randomly shoot either a medium or large projectile, you can use:
+
+```C#
+Sequence = new AISequence(
+  Either(
+    new Shoot1(new Projectile { Size = Size.MEDIUM }),
+    new Shoot1(new Projectile { Size = Size.LARGE })
+  )
+);
+```
+
+`Either` supports any amount of `AISequence`s to choose from, but does not offer any weighting options (so you cannot easily specify one sequence should occur twice as often as another).
+
 #### Merge
+
+`Merge` is a somewhat complicated method. In short, it takes a list of `AISequence`s and runs them all at the exact same time. This is useful when you want to do two actions at the same time, like firing multiple `Projectile`s at once, or firing an `AOE` and `Projectile`s, etc. For example:
+
+```C#
+Sequence = new AISequence(
+  Merge(
+    new Shoot1(new Projectile { Speed = SNAIL, Size = HUGE }),
+    new ShootAOE(new AOE { })
+  )
+);
+```
+
+The above example will fire a slow `Projectile` and a basic `AOE` at the same time. 
+
+Note that many basic examples of `Merge` can be more easily implemented using `ForConcurrent` (which uses `Merge` under the hood). `ForConcurrent` provides an iterator to create multiple similar objects at once.
+
+`Merge` has more interesting, complex usecases, however. The algorithm will actually merge the timelines of two `AISequence`s in such a way that their events will occur in parallel. Suppose, for example, you want to perform two sweeping attacks at the same time, and want them to come in from opposite directions. This might be cumbersome normally, if you did a `For` call that fired two `Projectile`s, using math to figure out the correct offsets. Using `Merge`, this is much simpler:
+
+```C#
+Sequence = new AISequence(
+  Merge(
+    For(90, -30, -5, i => new Shoot1(new Projectile { AngleOffset = i }).Wait(0.05f) ),
+    For(-30, 90,  5, i => new Shoot1(new Projectile { AngleOffset = i }).Wait(0.05f) )
+  )
+);
+```
+
+Here, the `Merge` call merges the timelines of the two `For` `AISequence`s so that they are interleaved. Any events that would occur at the same time are run at the same time, and the normal waiting times are respected.
+
+Note that calls to `Merge` can split waiting times in order to make the interleaved sequence possible. For example:
+
+```C#
+Sequence = new AISequence(
+  Merge(
+    new Shoot1().Wait(1f).Then(new Shoot1()),
+    Pause(0.5f).Then(new Shoot1()).Wait(0.5f).Then(new ShootAOE())
+  )
+);
+```
+
+Here, the result is an immediate `Shoot1` call, a 0.5 second wait, another `Shoot1` call (from the second `AISequence`), another 0.5 second wait, and finally, a `Shoot1` call (from the first `AISequence`) at the same time as a `ShootAOE` call (from the second `AISequence`). What happened is the timelines were merged together, with events that fell on the same timestamp being executed concurrently. 
