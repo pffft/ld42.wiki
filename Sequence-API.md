@@ -306,4 +306,11 @@ Sequence = new AISequence(
 );
 ```
 
-Here, the result is an immediate `Shoot1` call, a 0.5 second wait, another `Shoot1` call (from the second `AISequence`), another 0.5 second wait, and finally, a `Shoot1` call (from the first `AISequence`) at the same time as a `ShootAOE` call (from the second `AISequence`). What happened is the timelines were merged together, with events that fell on the same timestamp being executed concurrently. 
+Here, the result is an immediate `Shoot1` call, a 0.5 second wait, another `Shoot1` call (from the second `AISequence`), another 0.5 second wait, and finally, a `Shoot1` call (from the first `AISequence`) at the same time as a `ShootAOE` call (from the second `AISequence`). What happened is the timelines were merged together, with events that fell on the same timestamp being executed concurrently. The diagram below visually demonstrates the result:
+
+```
+Sequence 1 : X-----------X
+Sequence 2 : ------X------
+--------------------------
+Merged     : X-----X-----X
+```
