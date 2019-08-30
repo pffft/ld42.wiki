@@ -310,7 +310,7 @@ Here, the result is an immediate `Shoot1` call, a 0.5 second wait, another `Shoo
 
 ```
 Sequence 1 : X-----------X
-Sequence 2 : ------X------
+Sequence 2 : ------X-----X
 --------------------------
 Merged     : X-----X-----X
 ```
