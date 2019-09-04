@@ -10,13 +10,13 @@
       3. Other useful sequences
    2. Constructor
    3. Builder methods
-      1. Wait/Pause
-      2. Then
-      3. Times
-      4. For/ForConcurrent
-      5. If
-      6. Either
-      7. Merge
+      1. [Wait/Pause](#WaitPause)
+      2. [Then](#Then)
+      3. [Times](#Times)
+      4. [For/ForConcurrent](#ForForConcurrent)
+      5. [If](#If)
+      6. [Either](#Either)
+      7. [Merge](#Merge)
 
 
 ## Basics
